@@ -24,6 +24,7 @@ import mime from 'mime-types';
 import path from 'utils/common/path';
 import { getUniqueTagsFromItems } from 'utils/collections/index';
 import * as exampleReducers from './exampleReducers';
+import { applyScriptResult } from './scriptResults';
 
 // gRPC status code meanings
 const grpcStatusCodes = {
@@ -2259,6 +2260,76 @@ export const collectionsSlice = createSlice({
         set(collection, 'draft.brunoConfig.protobuf', action.payload.protobuf);
       }
     },
+    addCollectionScript: (state, action) => {
+      const collection = findCollectionByUid(state.collections, action.payload.collectionUid);
+
+      if (collection) {
+        if (!collection.draft) {
+          collection.draft = {
+            root: cloneDeep(collection.root),
+            brunoConfig: cloneDeep(collection.brunoConfig)
+          };
+        }
+        if (!collection.draft.brunoConfig) {
+          collection.draft.brunoConfig = cloneDeep(collection.brunoConfig);
+        }
+        const scripts = get(collection, 'draft.brunoConfig.collectionScripts', []);
+        scripts.push({
+          uid: uuid(),
+          name: action.payload.name,
+          file: action.payload.file,
+          runOn: action.payload.runOn ?? [],
+          outputMode: action.payload.outputMode ?? 'envVars'
+        });
+        set(collection, 'draft.brunoConfig.collectionScripts', scripts);
+      }
+    },
+    updateCollectionScript: (state, action) => {
+      const collection = findCollectionByUid(state.collections, action.payload.collectionUid);
+
+      if (collection) {
+        if (!collection.draft) {
+          collection.draft = {
+            root: cloneDeep(collection.root),
+            brunoConfig: cloneDeep(collection.brunoConfig)
+          };
+        }
+        if (!collection.draft.brunoConfig) {
+          collection.draft.brunoConfig = cloneDeep(collection.brunoConfig);
+        }
+        const scripts = get(collection, 'draft.brunoConfig.collectionScripts', []);
+        const idx = findIndex(scripts, (s) => s.uid === action.payload.script.uid);
+        if (idx !== -1) {
+          scripts[idx] = action.payload.script;
+          set(collection, 'draft.brunoConfig.collectionScripts', scripts);
+        }
+      }
+    },
+    removeCollectionScript: (state, action) => {
+      const collection = findCollectionByUid(state.collections, action.payload.collectionUid);
+
+      if (collection) {
+        if (!collection.draft) {
+          collection.draft = {
+            root: cloneDeep(collection.root),
+            brunoConfig: cloneDeep(collection.brunoConfig)
+          };
+        }
+        if (!collection.draft.brunoConfig) {
+          collection.draft.brunoConfig = cloneDeep(collection.brunoConfig);
+        }
+        const scripts = get(collection, 'draft.brunoConfig.collectionScripts', []);
+        set(
+          collection,
+          'draft.brunoConfig.collectionScripts',
+          filter(scripts, (s) => s.uid !== action.payload.scriptUid)
+        );
+      }
+    },
+    setCollectionScriptResult: (state, action) => {
+      const collection = findCollectionByUid(state.collections, action.payload.collectionUid);
+      if (collection) applyScriptResult(collection, action.payload);
+    },
     addFolderHeader: (state, action) => {
       const collection = findCollectionByUid(state.collections, action.payload.collectionUid);
       const folder = collection ? findItemInCollection(collection, action.payload.folderUid) : null;
@@ -3704,6 +3775,10 @@ export const {
   updateCollectionClientCertificates,
   updateCollectionPresets,
   updateCollectionProtobuf,
+  addCollectionScript,
+  updateCollectionScript,
+  removeCollectionScript,
+  setCollectionScriptResult,
   collectionAddFileEvent,
   collectionAddDirectoryEvent,
   collectionChangeFileEvent,

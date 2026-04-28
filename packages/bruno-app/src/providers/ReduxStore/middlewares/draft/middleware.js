@@ -78,7 +78,10 @@ const actionsToIntercept = [
   'collections/updateCollectionDocs',
   'collections/updateCollectionClientCertificates',
   'collections/updateCollectionProtobuf',
-  'collections/updateCollectionProxy'
+  'collections/updateCollectionProxy',
+  'collections/addCollectionScript',
+  'collections/updateCollectionScript',
+  'collections/removeCollectionScript'
 ];
 
 export const draftDetectMiddleware = ({ dispatch, getState }) => (next) => (action) => {

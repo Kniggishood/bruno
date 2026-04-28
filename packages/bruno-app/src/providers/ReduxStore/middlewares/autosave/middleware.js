@@ -87,6 +87,9 @@ const actionsToIntercept = [
   'collections/updateCollectionClientCertificates',
   'collections/updateCollectionProtobuf',
   'collections/updateCollectionProxy',
+  'collections/addCollectionScript',
+  'collections/updateCollectionScript',
+  'collections/removeCollectionScript',
 
   // Environment draft actions
   'collections/setEnvironmentsDraft',
